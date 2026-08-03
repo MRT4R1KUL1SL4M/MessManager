@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mess Tracker | Meal & Expense Manager</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="brand-title">
+        <div class="brand-icon">
+          <i class="fas fa-utensils"></i>
+        </div>
+        <div class="brand-text">
+          <h1>Mess Tracker</h1>
+          <p style="color: var(--accent-primary); font-weight: 700;">Smart Meal & Expense Manager</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Auth Status Indicator -->
+        <div id="authStatusContainer" style="display: flex; align-items: center; gap: 0.5rem;">
+          <!-- Dynamically Rendered -->
+        </div>
+
+        <!-- Share Link Button -->
+        <button class="btn btn-secondary btn-sm" onclick="app.copyShareableLink()" title="Copy Share Link for Members">
+          <i class="fas fa-link"></i> Share Link
+        </button>
+
+        <!-- Utility Buttons -->
+        <button class="btn btn-secondary btn-icon" onclick="app.toggleTheme()" title="Toggle Theme">
+          <i class="fas fa-moon"></i>
+        </button>
+        <button class="btn btn-secondary btn-icon" onclick="app.printReport()" title="Print Mess Sheet">
+          <i class="fas fa-print"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-container">
+    
+    <!-- Real-time Summary Cards Grid -->
+    <div class="stats-grid" id="statsGrid">
+      <!-- Dynamically Rendered -->
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="dashboard">
+        <i class="fas fa-chart-pie"></i> Overview & Balance Sheet
+      </button>
+      <button class="nav-tab" data-tab="meals">
+        <i class="fas fa-utensils"></i> Daily Meal Log
+      </button>
+      <button class="nav-tab" data-tab="expenses">
+        <i class="fas fa-shopping-cart"></i> Grocery Expenses
+      </button>
+      <button class="nav-tab" data-tab="deposits">
+        <i class="fas fa-wallet"></i> Member Payments
+      </button>
+      <button class="nav-tab" data-tab="members">
+        <i class="fas fa-users"></i> Members
+      </button>
+      <button class="nav-tab" data-tab="member-view">
+        <i class="fas fa-calendar-day"></i> Date Inspector
+      </button>
+    </nav>
+
+    <!-- Tab 1: Overview & Balance Sheet -->
+    <section class="tab-content active" id="tab-dashboard">
+      <div class="content-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-list-alt"></i> Member Balance Sheet
+          </h2>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-secondary btn-sm" onclick="app.copyShareableLink()">
+              <i class="fas fa-share-alt"></i> Share Link
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="app.printReport()">
+              <i class="fas fa-print"></i> Print Mess Sheet
+            </button>
+          </div>
+        </div>
+
+        <div id="summaryTableContainer">
+          <!-- Dynamically Rendered -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Daily Meal Log -->
+    <section class="tab-content" id="tab-meals">
+      <div class="content-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-calendar-check"></i> Daily Meal Entry (Lunch 0/1 | Dinner 0/1 | Extra 0-5)
+          </h2>
+          <div class="date-navigator">
+            <label for="mealDateInput" style="font-weight: 600; font-size: 0.88rem;">Date:</label>
+            <input type="date" id="mealDateInput" class="form-control" style="width: auto;">
+          </div>
+        </div>
+
+        <div id="dailyMealMatrix">
+          <!-- Dynamically Rendered -->
+        </div>
+
+        <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
+          <button class="btn btn-success" onclick="app.saveAllDailyMeals()">
+            <i class="fas fa-save"></i> Save Meal Updates
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Grocery Expenses -->
+    <section class="tab-content" id="tab-expenses">
+      <div class="content-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-receipt"></i> Grocery Market Expenses
+          </h2>
+          <button class="btn btn-primary" onclick="app.openAddExpenseModal()">
+            <i class="fas fa-plus"></i> Add Grocery Purchase
+          </button>
+        </div>
+
+        <div id="expenseTableContainer">
+          <!-- Dynamically Rendered -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Member Payments -->
+    <section class="tab-content" id="tab-deposits">
+      <div class="content-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-hand-holding-usd"></i> Member Payment Ledger
+          </h2>
+          <button class="btn btn-success" onclick="app.openAddDepositModal()">
+            <i class="fas fa-plus"></i> Record Payment
+          </button>
+        </div>
+
+        <div id="depositTableContainer">
+          <!-- Dynamically Rendered -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Members Roster -->
+    <section class="tab-content" id="tab-members">
+      <div class="content-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-user-friends"></i> Mess Members
+          </h2>
+          <button class="btn btn-primary btn-sm" onclick="app.openAddMemberModal()">
+            <i class="fas fa-user-plus"></i> Add Member
+          </button>
+        </div>
+
+        <div id="memberRosterContainer">
+          <!-- Dynamically Rendered -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 6: Date Inspector -->
+    <section class="tab-content" id="tab-member-view">
+      <div class="content-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-calendar-day"></i> Inspection by Date
+          </h2>
+          <div class="date-navigator">
+            <label for="inspectDateInput" style="font-weight: 600; font-size: 0.88rem;">Select Date:</label>
+            <input type="date" id="inspectDateInput" class="form-control" style="width: auto;">
+          </div>
+        </div>
+
+        <div id="dateInspectionContainer">
+          <!-- Dynamically Rendered -->
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-id-card"></i> Member Summary Cards
+          </h2>
+        </div>
+
+        <div class="member-cards-grid" id="memberCardsGrid">
+          <!-- Dynamically Rendered -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>Mess Tracker &copy; 2026</p>
+  </footer>
+
+  <!-- Toast Alerts -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Modal 0: Manager Login Modal (Gmail or Passcode) -->
+  <div class="modal-backdrop" id="managerLoginModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-user-shield" style="color: var(--accent-primary);"></i> Manager Login</h2>
+        <button class="btn btn-secondary btn-sm" onclick="app.closeModal('managerLoginModal')">&times;</button>
+      </div>
+      <form id="managerLoginForm">
+        <div class="modal-body">
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Authenticate with Manager Email or Passcode PIN. (Default PIN: <strong>1234</strong>)
+          </p>
+
+          <div class="form-group">
+            <label for="managerEmailInput">Email or PIN</label>
+            <input type="text" id="managerEmailInput" class="form-control" placeholder="manager@gmail.com or 1234" required>
+          </div>
+
+          <div class="form-group">
+            <label for="managerPinInput">Password or PIN</label>
+            <input type="password" id="managerPinInput" class="form-control" placeholder="Enter PIN (Default: 1234)" required autocomplete="off">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('managerLoginModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-unlock"></i> Unlock Manager Mode</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 1: Add Grocery Expense -->
+  <div class="modal-backdrop" id="addExpenseModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-shopping-basket"></i> Add Grocery Purchase</h2>
+        <button class="btn btn-secondary btn-sm" onclick="app.closeModal('addExpenseModal')">&times;</button>
+      </div>
+      <form id="addExpenseForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="expDate">Date</label>
+            <input type="date" id="expDate" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label for="expItem">Items Purchased</label>
+            <input type="text" id="expItem" class="form-control" placeholder="e.g. Miniket Rice 25kg, Soybean Oil 3L" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="expAmount">Cost (৳)</label>
+              <input type="number" id="expAmount" class="form-control" min="1" placeholder="1500" required>
+            </div>
+
+            <div class="form-group">
+              <label for="expBuyer">Purchased By</label>
+              <select id="expBuyer" class="form-control" required></select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="expNote">Note (Optional)</label>
+            <input type="text" id="expNote" class="form-control" placeholder="e.g. Bought from Karwan Bazar">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('addExpenseModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Record Member Payment -->
+  <div class="modal-backdrop" id="addDepositModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-wallet"></i> Record Member Payment</h2>
+        <button class="btn btn-secondary btn-sm" onclick="app.closeModal('addDepositModal')">&times;</button>
+      </div>
+      <form id="addDepositForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="depDate">Date</label>
+            <input type="date" id="depDate" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label for="depMember">Member</label>
+            <select id="depMember" class="form-control" required></select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="depAmount">Amount Paid (৳)</label>
+              <input type="number" id="depAmount" class="form-control" min="1" placeholder="2500" required>
+            </div>
+
+            <div class="form-group">
+              <label for="depMethod">Payment Method</label>
+              <select id="depMethod" class="form-control">
+                <option value="Cash">Cash</option>
+                <option value="bKash">bKash</option>
+                <option value="Nagad">Nagad</option>
+                <option value="Bank">Bank Transfer</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="depNote">Note (Optional)</label>
+            <input type="text" id="depNote" class="form-control" placeholder="e.g. bKash TrxID or note">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('addDepositModal')">Cancel</button>
+          <button type="submit" class="btn btn-success">Save Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add/Edit Member -->
+  <div class="modal-backdrop" id="memberModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="memberModalTitle">Add Member</h2>
+        <button class="btn btn-secondary btn-sm" onclick="app.closeModal('memberModal')">&times;</button>
+      </div>
+      <form id="memberForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="memberName">Member Name</label>
+            <input type="text" id="memberName" class="form-control" placeholder="e.g. Tanvir Ahmed" required>
+          </div>
+
+          <div class="form-group">
+            <label for="memberPhone">Phone Number</label>
+            <input type="tel" id="memberPhone" class="form-control" placeholder="01712345678">
+          </div>
+
+          <div class="form-group">
+            <label for="memberRole">Role</label>
+            <select id="memberRole" class="form-control">
+              <option value="Member">Member</option>
+              <option value="Manager">Manager</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('memberModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
